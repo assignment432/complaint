@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CampusVoice — College Complaint System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — LANDING
+══════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-inner">
+    <div class="logo-badge">
+      <span class="dot"></span>
+      CampusVoice System
+    </div>
+    <h1 class="hero-title">
+      Your Voice.<br/>
+      <span class="grad">Our Action.</span>
+    </h1>
+    <p class="hero-sub">
+      A transparent complaint management system for our college community.
+      Raise concerns, track progress, and get real responses.
+    </p>
+    <div class="landing-cards">
+      <div class="role-card" onclick="openModal('user-login')">
+        <div class="role-icon">🎓</div>
+        <h3>Student / Staff</h3>
+        <p>Sign in with Google to raise and track your complaints</p>
+      </div>
+      <div class="role-card" onclick="openModal('admin-login')">
+        <div class="role-icon">🛡️</div>
+        <h3>Admin</h3>
+        <p>Manage complaints and respond to the community</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — USER (Student / Staff)
+══════════════════════════════════════════ -->
+<div id="screen-user" class="screen">
+
+  <nav class="navbar">
+    <div class="nav-brand">Campus<span>Voice</span></div>
+    <div class="nav-user">
+      <img id="user-avatar" class="nav-avatar" src="" alt=""/>
+      <span id="user-name" class="nav-name"></span>
+      <span class="nav-badge badge-user">Student</span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="page-body">
+
+    <div class="tabs">
+      <button class="tab active"
+        onclick="switchTab('new-complaint', this)">
+        ✏️ New Complaint
+      </button>
+      <button class="tab"
+        onclick="switchTab('my-complaints', this); loadMyComplaints()">
+        📋 My Complaints
+      </button>
+    </div>
+
+    <!-- TAB: New Complaint -->
+    <div id="tab-new-complaint" class="tab-content active">
+      <div class="page-title">Raise a Complaint</div>
+      <div class="page-sub">All complaints are reviewed by our admin team within 48 hours.</div>
+
+      <div class="form-card fade-in">
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Category / Field *</label>
+            <select id="complaint-field">
+              <option value="">Select a category…</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Subject *</label>
+            <input type="text" id="complaint-subject"
+              placeholder="Brief title for your complaint" maxlength="120"/>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Complaint Description *</label>
+          <textarea id="complaint-message"
+            placeholder="Describe your complaint in detail. Include specific locations, dates, or names where relevant…"
+            maxlength="1000"></textarea>
+          <div class="char-count"><span id="msg-count">0</span> / 1000</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitComplaint()">
+          🚀 Submit Complaint
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: My Complaints -->
+    <div id="tab-my-complaints" class="tab-content">
+      <div class="page-title">My Complaints</div>
+      <div class="page-sub">Track the status of your submitted complaints.</div>
+      <div id="my-complaints-list" class="complaints-list fade-in">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h3>Nothing here yet</h3>
+          <p>Switch to "New Complaint" to get started.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — ADMIN
+══════════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      Campus<span>Voice</span>
+      <span style="color:var(--gold);font-size:14px;margin-left:8px;font-weight:500;">Admin</span>
+    </div>
+    <div class="nav-user">
+      <span class="nav-badge badge-admin">🛡️ Admin</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-body">
+
+    <div class="tabs">
+      <button class="tab active"
+        onclick="switchTab('admin-complaints', this); loadAdminComplaints()">
+        📥 All Complaints
+      </button>
+      <button class="tab"
+        onclick="switchTab('admin-stats', this); loadAdminStats()">
+        📊 Stats
+      </button>
+    </div>
+
+    <!-- TAB: All Complaints -->
+    <div id="tab-admin-complaints" class="tab-content active">
+      <div class="page-title">Complaint Management</div>
+      <div class="page-sub">Review, respond to, and update the status of all complaints.</div>
+
+      <div class="filters">
+        <select class="filter-select" id="filter-status" onchange="loadAdminComplaints()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="dismissed">Dismissed</option>
+        </select>
+        <select class="filter-select" id="filter-field" onchange="loadAdminComplaints()">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div id="admin-complaints-list" class="complaints-list fade-in">
+        <div class="empty-state">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          Loading…
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Stats -->
+    <div id="tab-admin-stats" class="tab-content">
+      <div class="page-title">Overview</div>
+      <div class="page-sub">Complaint statistics across all categories.</div>
+      <div id="stats-content">
+        <div class="empty-state">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          Loading…
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL — User (Google) Login
+══════════════════════════════════════════ -->
+<div id="modal-user-login" class="modal-overlay">
+  <div class="modal-box">
+    <h2>Student / Staff Login</h2>
+    <p class="subtitle">Use your college Google account to sign in</p>
+    <button class="btn btn-google" onclick="googleSignIn()">
+      <svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
+    <button class="btn btn-ghost" onclick="closeModal('user-login')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL — Admin Login
+══════════════════════════════════════════ -->
+<div id="modal-admin-login" class="modal-overlay">
+  <div class="modal-box">
+    <h2>Admin Login</h2>
+    <p class="subtitle">Enter your administrator password</p>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="admin-password" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') adminLogin()"/>
+    </div>
+    <button class="btn btn-primary" onclick="adminLogin()">Login as Admin</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal('admin-login')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SHARED UI CHROME
+══════════════════════════════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner" style="width:40px;height:40px;border-width:3px;"></div>
+</div>
+
+<!-- Scripts — single ES module entry point -->
+<script type="module" src="/js/app.js"></script>
+
+</body>
+</html>
